@@ -122,7 +122,7 @@ function DropZone({ side, selected, onChoose, onClear, disabled }: DropZoneProps
           </div>
           <div className="dz-empty-copy">
             <div className="dz-empty-title">拖入文件，或点击选择</div>
-            <div className="dz-empty-hint">DOCX · XLSX · PPTX · TXT / MD</div>
+            <div className="dz-empty-hint">DOCX · XLSX · PPTX · PAGES / NUMBERS / KEY · TXT</div>
           </div>
         </div>
       )}
@@ -172,7 +172,7 @@ export function StartScreen({
         <div className="hero-copy">
           <div className="eyebrow">
             <span className="eyebrow-rule" />
-            OFFICE DOCUMENT DIFF
+            OFFICE & IWORK DOCUMENT DIFF
           </div>
           <h1>
             两份文件，
@@ -180,13 +180,16 @@ export function StartScreen({
             每一处改动<span className="hero-accent">都清楚。</span>
           </h1>
           <p className="hero-lead">
-            把原始版本和修订版本放在一起，像翻书一样查看 Word、Excel 与 PowerPoint
-            的内容变化。不用安装插件，也不必把文件交给云端。
+            把原始版本和修订版本放在一起，像翻书一样查看 Word、Excel、PowerPoint、iWork
+            与文本文件的内容变化。不用安装插件，也不必把文件交给云端。
           </p>
           <div className="hero-formats" aria-label="支持的文件格式">
             <span className="format-badge"><i className="tone-dot tone-word" />Word</span>
             <span className="format-badge"><i className="tone-dot tone-excel" />Excel</span>
             <span className="format-badge"><i className="tone-dot tone-ppt" />PowerPoint</span>
+            <span className="format-badge"><i className="tone-dot tone-pages" />Pages</span>
+            <span className="format-badge"><i className="tone-dot tone-numbers" />Numbers</span>
+            <span className="format-badge"><i className="tone-dot tone-keynote" />Keynote</span>
             <span className="format-badge"><i className="tone-dot tone-text" />TXT / MD</span>
           </div>
         </div>
@@ -274,7 +277,7 @@ export function StartScreen({
           <div className="compare-card-left">
             <div className="supported-line">
               <span className="supported-label">支持格式</span>
-              {(['word', 'excel', 'ppt', 'text'] as FileCategory[]).map((category) => (
+              {(['word', 'excel', 'ppt', 'pages', 'numbers', 'keynote', 'text'] as FileCategory[]).map((category) => (
                 <span key={category} className="supported-chip">
                   <i className={`tone-dot ${categoryTone(category)}`} />
                   {categoryShortLabels[category]}

@@ -69,9 +69,9 @@ export const kindLabels: Record<ChangeKind, string> = {
   removed: '删除',
 };
 
-function wordTypeLabel(block: Block): string {
+function wordTypeLabel(block: Block, kind: WordResult['kind']): string {
   if (block.type === 'table') return '表格';
-  if (block.type === 'heading') return '标题';
+  if (block.type === 'heading') return kind === 'numbers' ? '工作表' : '标题';
   if (block.type === 'list') return '列表';
   return '段落';
 }
@@ -90,7 +90,11 @@ function wordChangeSnippet(oldBlock: Block | undefined, newBlock: Block | undefi
   return snippetOf(main.text || (main.hasImage ? '图片' : '（空）'));
 }
 
-function assignWordChangeMeta(rows: BlockRow[], prefix: string): { rows: BlockRow[]; changes: ChangeItem[] } {
+function assignWordChangeMeta(
+  rows: BlockRow[],
+  prefix: string,
+  kind: WordResult['kind'],
+): { rows: BlockRow[]; changes: ChangeItem[] } {
   const changes: ChangeItem[] = [];
   let changeNo = 0;
   for (const row of rows) {
@@ -103,7 +107,7 @@ function assignWordChangeMeta(rows: BlockRow[], prefix: string): { rows: BlockRo
       id: row.changeId,
       kind: row.kind,
       label: kindLabels[row.kind],
-      title: wordTypeLabel(main),
+      title: wordTypeLabel(main, kind),
       snippet: wordChangeSnippet(row.oldBlock, row.newBlock, row.kind),
     });
   }
@@ -112,14 +116,18 @@ function assignWordChangeMeta(rows: BlockRow[], prefix: string): { rows: BlockRo
 
 export function compareWords(oldDoc: ParsedWord, newDoc: ParsedWord): WordResult {
   const rows = alignBlocks(oldDoc.blocks, newDoc.blocks);
-  const { changes } = assignWordChangeMeta(rows, 'w');
+  const { changes } = assignWordChangeMeta(rows, 'w', oldDoc.kind);
   const counts = { modified: 0, added: 0, removed: 0, equal: 0 };
   for (const row of rows) counts[row.kind] += 1;
 
   const scopeNote =
     oldDoc.kind === 'text'
       ? '比较范围：逐行文字内容，不比较样式与排版'
-      : '比较范围：正文文字与表格（按接受修订后的最终内容），不比较版式、批注与图片';
+      : oldDoc.kind === 'pages'
+        ? '比较范围：Pages 正文、文本框与表格内容，不比较版式、图形、媒体与批注'
+        : oldDoc.kind === 'numbers'
+          ? '比较范围：Numbers 工作表与表格中的文本和保存值（逐表对齐单元格），不比较公式、格式与图表'
+          : '比较范围：正文文字与表格（按接受修订后的最终内容），不比较版式、批注与图片';
 
   const stats = buildStats(counts, '处');
   stats.similarity = contentSimilarity(
@@ -134,6 +142,7 @@ export function compareWords(oldDoc: ParsedWord, newDoc: ParsedWord): WordResult
     changes,
     stats,
     scopeNote,
+    warnings: Array.from(new Set([...oldDoc.warnings, ...newDoc.warnings])),
   };
 }
 
@@ -201,12 +210,16 @@ export function comparePresentations(oldDoc: ParsedPpt, newDoc: ParsedPpt): PptR
   );
 
   return {
-    id: resultId('ppt'),
-    kind: 'ppt',
+    id: resultId(oldDoc.kind === 'keynote' ? 'keynote' : 'ppt'),
+    kind: oldDoc.kind,
     slides,
     changes,
     stats,
-    scopeNote: '比较范围：幻灯片中的标题、正文、表格与备注，不比较版式、主题与图片',
+    scopeNote:
+      oldDoc.kind === 'keynote'
+        ? '比较范围：Keynote 幻灯片中的标题、文本、表格与演讲者备注，不比较版式、主题与媒体'
+        : '比较范围：幻灯片中的标题、正文、表格与备注，不比较版式、主题与图片',
+    warnings: Array.from(new Set([...oldDoc.warnings, ...newDoc.warnings])),
   };
 }
 

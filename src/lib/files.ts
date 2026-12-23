@@ -7,13 +7,16 @@ import { parsePlainText } from './parsers/parseText';
 import { FileParseError } from './parsers/ooxml';
 import type { CompareResult } from '../types';
 
-export const FILE_ACCEPT = '.docx,.docm,.xlsx,.xls,.xlsm,.pptx,.pptm,.doc,.ppt,.txt,.md,.markdown,.csv';
+export const FILE_ACCEPT = '.docx,.docm,.xlsx,.xls,.xlsm,.pptx,.pptm,.pages,.numbers,.key,.doc,.ppt,.txt,.md,.markdown,.csv';
 export const MAX_FILE_BYTES = 60 * 1024 * 1024;
 
 export const categoryLabels: Record<FileCategory, string> = {
   word: 'Word 文档',
   excel: 'Excel 工作簿',
   ppt: 'PowerPoint 演示文稿',
+  pages: 'Pages 文稿',
+  numbers: 'Numbers 表格',
+  keynote: 'Keynote 演示文稿',
   text: '文本文件',
 };
 
@@ -21,6 +24,9 @@ export const categoryShortLabels: Record<FileCategory, string> = {
   word: 'Word',
   excel: 'Excel',
   ppt: 'PowerPoint',
+  pages: 'Pages',
+  numbers: 'Numbers',
+  keynote: 'Keynote',
   text: '文本',
 };
 
@@ -35,6 +41,9 @@ export function classifyFile(file: Pick<File, 'name' | 'size'>): ClassifyResult 
   if (ext === '.docx' || ext === '.docm') category = 'word';
   else if (ext === '.xlsx' || ext === '.xls' || ext === '.xlsm') category = 'excel';
   else if (ext === '.pptx' || ext === '.pptm') category = 'ppt';
+  else if (ext === '.pages') category = 'pages';
+  else if (ext === '.numbers') category = 'numbers';
+  else if (ext === '.key') category = 'keynote';
   else if (ext === '.txt' || ext === '.md' || ext === '.markdown' || ext === '.csv') category = 'text';
 
   if (!category) {
@@ -44,14 +53,11 @@ export function classifyFile(file: Pick<File, 'name' | 'size'>): ClassifyResult 
     if (ext === '.ppt') {
       return { ok: false, message: '旧版 .ppt 文件暂不支持，请在 PowerPoint 中另存为 .pptx 后再对比。' };
     }
-    if (ext === '.pdf') {
-      return { ok: false, message: '当前版本专注 Office 文档，暂不支持 PDF。请先选择 Word、Excel、PowerPoint 或文本文件。' };
-    }
     return {
       ok: false,
       message: ext
-        ? `暂不支持 ${ext} 文件。请选择 Word、Excel、PowerPoint 或文本文件。`
-        : '无法识别文件类型。请选择带有 .docx、.xlsx、.pptx 等扩展名的文件。',
+        ? `暂不支持 ${ext} 文件。请选择 Word、Excel、PowerPoint、iWork 或文本文件。`
+        : '无法识别文件类型。请选择带有 .docx、.xlsx、.pptx、.pages 等扩展名的文件。',
     };
   }
   if (file.size > MAX_FILE_BYTES) {
@@ -73,8 +79,24 @@ export function formatPercent(value: number): string {
 }
 
 export async function parseFile(file: File, category: FileCategory): Promise<ParsedDoc> {
-  const buffer = await file.arrayBuffer();
-  if (buffer.byteLength === 0) throw new FileParseError('文件是空的，无法读取内容。');
+  const isIwork = category === 'pages' || category === 'numbers' || category === 'keynote';
+  let buffer: ArrayBuffer;
+  try {
+    buffer = await file.arrayBuffer();
+  } catch {
+    throw new FileParseError(
+      isIwork
+        ? '这个 iWork 文件可能是文件夹形式的“包”，或文件无法读取。请在 iWork 应用中把文稿另存为单文件后再试。'
+        : '无法读取这个文件，请确认文件仍然存在并且有读取权限。',
+    );
+  }
+  if (buffer.byteLength === 0) {
+    throw new FileParseError(
+      isIwork
+        ? '这个 iWork 文件是空的，或是文件夹形式的“包”。请在 iWork 应用中把文稿另存为单文件后再试。'
+        : '文件是空的，无法读取内容。',
+    );
+  }
 
   if (category === 'word') {
     const lower = file.name.toLowerCase();
@@ -85,6 +107,11 @@ export async function parseFile(file: File, category: FileCategory): Promise<Par
   }
   if (category === 'excel') return parseXlsx(buffer);
   if (category === 'ppt') return parsePptx(buffer);
+  if (isIwork) {
+    // The iWork parser is loaded only when an iWork document is selected.
+    const { parseIwork } = await import('./parsers/parseIwork');
+    return parseIwork(buffer, category);
+  }
   return parsePlainText(buffer, file.name);
 }
 
@@ -95,10 +122,13 @@ export function compareParsed(oldDoc: ParsedDoc, newDoc: ParsedDoc): CompareResu
   if (oldDoc.kind === 'excel' && newDoc.kind === 'excel') {
     return compareWorkbooks(oldDoc, newDoc);
   }
-  if (oldDoc.kind === 'ppt' && newDoc.kind === 'ppt') {
+  if ((oldDoc.kind === 'ppt' || oldDoc.kind === 'keynote') && oldDoc.kind === newDoc.kind) {
     return comparePresentations(oldDoc, newDoc);
   }
-  if ((oldDoc.kind === 'word' || oldDoc.kind === 'text') && (newDoc.kind === 'word' || newDoc.kind === 'text')) {
+  if (
+    (oldDoc.kind === 'word' || oldDoc.kind === 'text' || oldDoc.kind === 'pages' || oldDoc.kind === 'numbers') &&
+    oldDoc.kind === newDoc.kind
+  ) {
     return compareWords(oldDoc, newDoc);
   }
   throw new FileParseError('这两份文件无法互相比较。');

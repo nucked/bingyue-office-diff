@@ -25,7 +25,7 @@ interface CompareWorkspaceProps {
 }
 
 function defaultViewMode(result: CompareResult): ViewMode {
-  return result.kind === 'excel' || result.kind === 'ppt' ? 'diff' : 'all';
+  return result.kind === 'excel' || result.kind === 'ppt' || result.kind === 'keynote' ? 'diff' : 'all';
 }
 
 function initialSheetIndex(result: CompareResult): number {
@@ -258,7 +258,7 @@ export function CompareWorkspace({ result, oldFile, newFile, onReset }: CompareW
               activeChangeId={activeChangeId}
               onSelectChange={(id) => setActiveChangeId(id)}
             />
-          ) : result.kind === 'ppt' ? (
+          ) : 'slides' in result ? (
             <PptViewer
               result={result}
               fileNameA={oldFile.file.name}

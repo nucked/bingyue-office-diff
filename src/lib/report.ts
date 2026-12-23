@@ -149,7 +149,7 @@ function reportHeaderHtml(result: CompareResult, meta: ReportMeta): string {
   <header class="rpt-hero">
     <div class="rpt-brand">
       <span class="rpt-logo">阅</span>
-      <div><strong>并阅</strong><span>OFFICE DIFF · 对比报告</span></div>
+      <div><strong>并阅</strong><span>OFFICE · IWORK DIFF · 对比报告</span></div>
     </div>
     <div class="rpt-hero-meta">生成于 ${esc(dateLabel)}</div>
     <h1>文件对比报告</h1>
@@ -366,7 +366,7 @@ export function buildReportHtml(result: CompareResult, meta: ReportMeta): string
   const body =
     result.kind === 'excel'
       ? excelReportBody(result)
-      : result.kind === 'ppt'
+      : 'slides' in result
         ? pptReportBody(result)
         : wordReportBody(result);
   const generated = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'long', timeStyle: 'short' }).format(meta.createdAt ?? new Date());
@@ -383,7 +383,7 @@ export function buildReportHtml(result: CompareResult, meta: ReportMeta): string
 ${reportHeaderHtml(result, meta)}
 <h2 class="rpt-section-title">变更明细</h2>
 ${body}
-<footer class="rpt-footer"><span>并阅 · Office 文件对比 · 所有文件均在本地解析</span><span>生成于 ${esc(generated)} · 仅列出差异内容</span></footer>
+<footer class="rpt-footer"><span>并阅 · Office 与 iWork 文件对比 · 所有文件均在本地解析</span><span>生成于 ${esc(generated)} · 仅列出差异内容</span></footer>
 </main>
 </body>
 </html>`;

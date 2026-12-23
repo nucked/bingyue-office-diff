@@ -5,6 +5,9 @@ export function FileTypeIcon({ category, size = 22, strokeWidth = 1.8 }: { categ
   if (category === 'word') return <FileText size={size} strokeWidth={strokeWidth} />;
   if (category === 'excel') return <FileSpreadsheet size={size} strokeWidth={strokeWidth} />;
   if (category === 'ppt') return <Presentation size={size} strokeWidth={strokeWidth} />;
+  if (category === 'pages') return <FileText size={size} strokeWidth={strokeWidth} />;
+  if (category === 'numbers') return <FileSpreadsheet size={size} strokeWidth={strokeWidth} />;
+  if (category === 'keynote') return <Presentation size={size} strokeWidth={strokeWidth} />;
   return <FileType size={size} strokeWidth={strokeWidth} />;
 }
 

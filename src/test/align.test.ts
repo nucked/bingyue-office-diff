@@ -135,10 +135,13 @@ describe('sequence alignment', () => {
 });
 
 describe('file classification and formatting', () => {
-  test('accepts the modern Office formats and rejects legacy .doc/.ppt politely', () => {
+  test('accepts modern Office and iWork formats and rejects legacy or unsupported files politely', () => {
     expect(classifyFile({ name: '合同.DOCX', size: 100 })).toEqual({ ok: true, category: 'word' });
     expect(classifyFile({ name: '报价.xlsx', size: 100 })).toEqual({ ok: true, category: 'excel' });
     expect(classifyFile({ name: '方案.pptx', size: 100 })).toEqual({ ok: true, category: 'ppt' });
+    expect(classifyFile({ name: '报告.pages', size: 100 })).toEqual({ ok: true, category: 'pages' });
+    expect(classifyFile({ name: '预算.NUMBERS', size: 100 })).toEqual({ ok: true, category: 'numbers' });
+    expect(classifyFile({ name: '路演.key', size: 100 })).toEqual({ ok: true, category: 'keynote' });
     expect(classifyFile({ name: '说明.md', size: 100 })).toEqual({ ok: true, category: 'text' });
 
     const doc = classifyFile({ name: '旧合同.doc', size: 100 });

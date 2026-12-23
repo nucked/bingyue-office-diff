@@ -1,4 +1,4 @@
-// 并阅 · Office 文件对比 — macOS 原生壳
+// 并阅 · Office 与 iWork 文件对比 — macOS 原生壳
 // The whole comparison engine and UI are bundled into one offline HTML file;
 // this AppKit shell only provides a native window, file panel, and downloads.
 import Cocoa
@@ -41,7 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
             backing: .buffered,
             defer: false
         )
-        window.title = "并阅 · Office 文件对比"
+        window.title = "并阅 · Office 与 iWork 文件对比"
         window.minSize = NSSize(width: 1060, height: 700)
         window.backgroundColor = NSColor(calibratedRed: 0.965, green: 0.953, blue: 0.929, alpha: 1)
         window.contentView = webView

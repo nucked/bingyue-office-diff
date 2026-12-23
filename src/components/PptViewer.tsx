@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CheckCircle2, Info } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 import type { Block, ChangeKind, FileCategory, Slide, SlideRow, ViewMode, PptResult, BlockRow } from '../types';
 import { alignBlocks } from '../lib/align';
 import { diffText, sideSegments } from '../lib/diff';
@@ -238,6 +238,17 @@ export function PptViewer({
   return (
     <div className="viewer-scroll ppt-viewer" id="viewer-scroll">
       <PaneHeader fileNameA={fileNameA} fileNameB={fileNameB} category={category} />
+
+      {result.warnings && result.warnings.length > 0 && (
+        <div className="viewer-warning-list">
+          {result.warnings.map((warning) => (
+            <div className="viewer-warning" key={warning}>
+              <AlertTriangle size={15} />
+              <span>{warning}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {result.slides.length === 0 ? (
         <div className="viewer-empty">

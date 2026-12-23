@@ -80,11 +80,11 @@ async function checkNoHorizontalOverflow(page) {
   assert.ok(overflow <= 1, `page should not overflow horizontally, got ${overflow}px`);
 }
 
-console.log('1/7 Home screen');
+console.log('1/8 Home screen');
 {
   const { context, page } = await makePage();
   await openHome(page);
-  assert.equal(await page.title(), '并阅 · Office 文件对比');
+  assert.equal(await page.title(), '并阅 · Office 与 iWork 文件对比');
   assert.ok((await page.locator('h1').innerText()).includes('每一处改动'));
   await checkNoHorizontalOverflow(page);
   await page.screenshot({ path: path.join(artifacts, 'home.png') });
@@ -94,7 +94,7 @@ console.log('1/7 Home screen');
   await context.close();
 }
 
-console.log('2/7 Word comparison');
+console.log('2/8 Word comparison');
 {
   const { context, page } = await makePage();
   await compare(page, '设备采购合同_原版.docx', '设备采购合同_修订版.docx');
@@ -139,7 +139,7 @@ console.log('2/7 Word comparison');
   console.log('    report:', path.basename(report));
 }
 
-console.log('3/7 PowerPoint comparison');
+console.log('3/8 PowerPoint comparison');
 {
   const { context, page } = await makePage();
   await compare(page, '仓储服务方案_原版.pptx', '仓储服务方案_修订版.pptx');
@@ -166,7 +166,7 @@ console.log('3/7 PowerPoint comparison');
   console.log('    report:', path.basename(report));
 }
 
-console.log('4/7 Excel comparison');
+console.log('4/8 Excel comparison');
 {
   const { context, page } = await makePage();
   await compare(page, '报价单_原版.xlsx', '报价单_修订版.xlsx');
@@ -233,7 +233,32 @@ console.log('4/7 Excel comparison');
   console.log('    report:', path.basename(report));
 }
 
-console.log('5/7 Identical documents + validation');
+console.log('5/8 Pages comparison');
+{
+  const { context, page } = await makePage();
+  await compare(page, '页面文稿_原版.pages', '页面文稿_修订版.pages');
+  assert.deepEqual(await stats(page), ['6', '2', '1']);
+  assert.equal(await page.locator('.change-item').count(), 9);
+  assert.equal(await page.locator('.doc-row').count(), 21);
+  assert.ok((await page.locator('.sidebar-foot').innerText()).includes('Pages'));
+  const changedRowsText = await page.locator('.doc-row.is-change').allInnerTexts();
+  assert.ok(changedRowsText.join('\n').includes('12,000 单'));
+  assert.ok(changedRowsText.join('\n').includes('旧版条款'));
+  // Numbered clauses keep their original numbering; they must not get an extra bullet.
+  assert.equal(await page.locator('.doc-row .block-list').count(), 0);
+  await page.screenshot({ path: path.join(artifacts, 'pages-original.png') });
+
+  await page.getByRole('button', { name: '仅看差异', exact: true }).click();
+  assert.equal(await page.locator('.doc-row').count(), 9);
+  await page.getByRole('button', { name: '全部内容', exact: true }).click();
+
+  const report = await exportReport(page, '页面文稿_修订版.pages', 'pages');
+  assert.ok(fs.readFileSync(report, 'utf8').includes('Pages'));
+  await context.close();
+  console.log('    report:', path.basename(report));
+}
+
+console.log('6/8 Identical documents + validation');
 {
   const { context, page } = await makePage();
   await compare(page, '设备采购合同_原版.docx', '设备采购合同_原版.docx');
@@ -282,7 +307,7 @@ console.log('5/7 Identical documents + validation');
   await context.close();
 }
 
-console.log('5b/7 Plain text / Markdown flow');
+console.log('6b/8 Plain text / Markdown flow');
 {
   const { context, page } = await makePage();
   await openHome(page);
@@ -306,11 +331,12 @@ console.log('5b/7 Plain text / Markdown flow');
   await context.close();
 }
 
-console.log('6/7 Report pages');
+console.log('7/8 Report pages');
 for (const [file, name] of [
   ['report-word.html', 'report-word.png'],
   ['report-ppt.html', 'report-ppt.png'],
   ['report-excel.html', 'report-excel.png'],
+  ['report-pages.html', 'report-pages.png'],
 ]) {
   const full = path.join(artifacts, file);
   if (!fs.existsSync(full)) continue;
@@ -322,7 +348,7 @@ for (const [file, name] of [
   await context.close();
 }
 
-console.log('7/7 Narrow layout sanity');
+console.log('8/8 Narrow layout sanity');
 {
   const { context, page } = await makePage({ width: 1180, height: 760 });
   await openHome(page);

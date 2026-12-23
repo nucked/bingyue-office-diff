@@ -1,4 +1,4 @@
-export type FileCategory = 'word' | 'excel' | 'ppt' | 'text';
+export type FileCategory = 'word' | 'excel' | 'ppt' | 'pages' | 'numbers' | 'keynote' | 'text';
 
 export type ChangeKind = 'equal' | 'modified' | 'added' | 'removed';
 
@@ -102,20 +102,22 @@ export interface ChangeItem {
 
 export interface WordResult {
   id: string;
-  kind: 'word' | 'text';
+  kind: 'word' | 'text' | 'pages' | 'numbers';
   rows: BlockRow[];
   stats: Stats;
   changes: ChangeItem[];
   scopeNote: string;
+  warnings?: string[];
 }
 
 export interface PptResult {
   id: string;
-  kind: 'ppt';
+  kind: 'ppt' | 'keynote';
   slides: SlideRow[];
   stats: Stats;
   changes: ChangeItem[];
   scopeNote: string;
+  warnings?: string[];
 }
 
 export interface ExcelResult {
@@ -129,7 +131,7 @@ export interface ExcelResult {
 export type CompareResult = WordResult | PptResult | ExcelResult;
 
 export interface ParsedWord {
-  kind: 'word' | 'text';
+  kind: 'word' | 'text' | 'pages' | 'numbers';
   blocks: Block[];
   warnings: string[];
 }
@@ -141,7 +143,7 @@ export interface ParsedExcel {
 }
 
 export interface ParsedPpt {
-  kind: 'ppt';
+  kind: 'ppt' | 'keynote';
   slides: Slide[];
   warnings: string[];
 }

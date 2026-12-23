@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CheckCircle2, Info } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 import type { BlockRow, FileCategory, ViewMode, WordResult } from '../types';
 import { PaneHeader } from './PaneHeader';
 import { BlockText } from './BlockText';
@@ -128,6 +128,17 @@ export function WordViewer({
   return (
     <div className="viewer-scroll word-viewer" id="viewer-scroll">
       <PaneHeader fileNameA={fileNameA} fileNameB={fileNameB} category={category} />
+
+      {result.warnings && result.warnings.length > 0 && (
+        <div className="viewer-warning-list">
+          {result.warnings.map((warning) => (
+            <div className="viewer-warning" key={warning}>
+              <AlertTriangle size={15} />
+              <span>{warning}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {result.rows.length === 0 ? (
         <div className="viewer-empty">

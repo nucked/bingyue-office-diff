@@ -70,8 +70,8 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
   <key>CFBundleDisplayName</key><string>并阅</string>
   <key>CFBundleName</key><string>并阅</string>
   <key>CFBundleIdentifier</key><string>com.nucked.bingyue</string>
-  <key>CFBundleVersion</key><string>1</string>
-  <key>CFBundleShortVersionString</key><string>1.0.0</string>
+  <key>CFBundleVersion</key><string>2</string>
+  <key>CFBundleShortVersionString</key><string>1.1.0</string>
   <key>CFBundleExecutable</key><string>Bingyue</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
@@ -81,7 +81,7 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
   <key>NSHighResolutionCapable</key><true/>
   <key>NSRequiresAquaSystemAppearance</key><true/>
   <key>LSMultipleInstancesProhibited</key><true/>
-  <key>NSHumanReadableCopyright</key><string>并阅 · Office 文件对比</string>
+  <key>NSHumanReadableCopyright</key><string>并阅 · Office 与 iWork 文件对比</string>
 </dict>
 </plist>
 PLIST
