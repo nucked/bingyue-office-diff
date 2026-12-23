@@ -70,8 +70,8 @@ cat > "$CONTENTS/Info.plist" <<'PLIST'
   <key>CFBundleDisplayName</key><string>并阅</string>
   <key>CFBundleName</key><string>并阅</string>
   <key>CFBundleIdentifier</key><string>com.nucked.bingyue</string>
-  <key>CFBundleVersion</key><string>2</string>
-  <key>CFBundleShortVersionString</key><string>1.1.0</string>
+  <key>CFBundleVersion</key><string>3</string>
+  <key>CFBundleShortVersionString</key><string>1.1.1</string>
   <key>CFBundleExecutable</key><string>Bingyue</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
