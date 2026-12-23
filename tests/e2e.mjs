@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import * as XLSX from 'xlsx';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const appUrl = pathToFileURL(path.resolve(root, 'dist/index.html')).href;
@@ -55,6 +56,19 @@ async function compare(page, oldFile, newFile) {
 
 async function stats(page) {
   return page.locator('.summary-stat strong').allTextContents();
+}
+
+async function comparePaths(page, oldPath, newPath) {
+  await openHome(page);
+  await page.setInputFiles('#file-input-old', oldPath);
+  await page.setInputFiles('#file-input-new', newPath);
+  await page.waitForFunction(() => {
+    const button = document.querySelector('.compare-button');
+    return button instanceof HTMLButtonElement && !button.disabled;
+  });
+  await page.locator('.compare-button').click();
+  await page.waitForSelector('.workspace', { timeout: 25000 });
+  await page.waitForTimeout(350);
 }
 
 async function exportReport(page, expectedFileNamePart, alias) {
@@ -231,6 +245,43 @@ console.log('4/8 Excel comparison');
   assert.ok(fs.readFileSync(report, 'utf8').includes('rpt-excel-table'));
   await context.close();
   console.log('    report:', path.basename(report));
+}
+
+console.log('4b/8 Large worksheet without row truncation');
+{
+  const { context, page } = await makePage();
+  const rowCount = 1605;
+  const makeRows = () =>
+    Array.from({ length: rowCount }, (_, index) => [
+      index + 1,
+      `第 ${index + 1} 条记录`,
+      index % 2 === 0 ? '正常' : '待复核',
+      Math.round((120 + index * 0.01) * 100) / 100,
+    ]);
+  const oldRows = makeRows();
+  const newRows = makeRows();
+  for (let index = 100; index < 350; index += 1) newRows[index][2] = '已复核';
+  const oldPath = path.join(artifacts, 'large-old.xlsx');
+  const newPath = path.join(artifacts, 'large-new.xlsx');
+  for (const [rows, filePath] of [[oldRows, oldPath], [newRows, newPath]]) {
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), '大表');
+    XLSX.writeFile(workbook, filePath);
+  }
+
+  await comparePaths(page, oldPath, newPath);
+  assert.deepEqual(await stats(page), ['250', '0', '0']);
+  assert.equal(await page.locator('.change-item').count(), 250);
+  assert.equal((await page.locator('.sidebar').innerText()).includes('还有'), false);
+  await page.getByRole('button', { name: '全部内容', exact: true }).click();
+  await page.waitForFunction((expected) => document.querySelectorAll('.xlsx-row').length === expected, rowCount, { timeout: 30000 });
+  const lastRowText = await page.locator('.xlsx-row').last().innerText();
+  assert.ok(lastRowText.includes('1605'));
+  const bodyText = await page.locator('.viewer-pane').innerText();
+  assert.equal(bodyText.includes('仅展示前'), false);
+  assert.equal(await page.locator('.grid-truncate-note').count(), 0);
+  await page.screenshot({ path: path.join(artifacts, 'excel-large.png') });
+  await context.close();
 }
 
 console.log('5/8 Pages comparison');

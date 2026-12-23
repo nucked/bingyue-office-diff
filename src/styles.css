@@ -1691,13 +1691,6 @@ button:focus-visible,
   line-height: 1.75;
 }
 
-.sidebar-more-note {
-  padding: 7px 8px 0;
-  font-size: 10.5px;
-  color: var(--faint);
-  line-height: 1.6;
-}
-
 .sidebar-equal-state {
   margin: 20px 6px 0;
   padding: 22px 12px;
@@ -2767,14 +2760,6 @@ ins.token-added,
 .grid-view-note {
   font-size: 10.5px;
   color: var(--faint);
-}
-
-.grid-truncate-note {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 10.5px;
-  color: #8f6a35;
 }
 
 .xlsx-table-wrap {

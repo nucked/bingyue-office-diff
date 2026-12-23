@@ -26,46 +26,36 @@ function ChangeList({
   items,
   activeChangeId,
   onSelect,
-  limit = 200,
 }: {
   items: ChangeItem[];
   activeChangeId: string | null;
   onSelect: (item: ChangeItem) => void;
-  limit?: number;
 }) {
-  const shown = items.slice(0, limit);
   return (
-    <>
-      <div className="change-list">
-        {shown.map((item, index) => (
-          <button
-            key={item.id}
-            type="button"
-            className={[
-              'change-item',
-              `change-item-${item.kind}`,
-              activeChangeId === item.id ? 'is-active' : '',
-            ].filter(Boolean).join(' ')}
-            onClick={() => onSelect(item)}
-            title={`${item.title} · ${item.snippet}`}
-          >
-            <span className={`change-index change-index-${item.kind}`}>{index + 1}</span>
-            <span className="change-item-body">
-              <span className="change-item-top">
-                <span className={`kind-chip kind-chip-${item.kind}`}>{item.label}</span>
-                <span className="change-item-title">{item.title}</span>
-              </span>
-              <span className="change-item-snippet">{item.snippet}</span>
+    <div className="change-list">
+      {items.map((item, index) => (
+        <button
+          key={item.id}
+          type="button"
+          className={[
+            'change-item',
+            `change-item-${item.kind}`,
+            activeChangeId === item.id ? 'is-active' : '',
+          ].filter(Boolean).join(' ')}
+          onClick={() => onSelect(item)}
+          title={`${item.title} · ${item.snippet}`}
+        >
+          <span className={`change-index change-index-${item.kind}`}>{index + 1}</span>
+          <span className="change-item-body">
+            <span className="change-item-top">
+              <span className={`kind-chip kind-chip-${item.kind}`}>{item.label}</span>
+              <span className="change-item-title">{item.title}</span>
             </span>
-          </button>
-        ))}
-      </div>
-      {items.length > limit && (
-        <div className="sidebar-more-note">
-          还有 {items.length - limit} 处变更，请在右侧表格中查看。
-        </div>
-      )}
-    </>
+            <span className="change-item-snippet">{item.snippet}</span>
+          </span>
+        </button>
+      ))}
+    </div>
   );
 }
 

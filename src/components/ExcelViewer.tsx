@@ -25,9 +25,6 @@ interface ExcelViewerProps {
   onSelectChange: (id: string | null) => void;
 }
 
-const MAX_ROWS = 1500;
-const MAX_COLS = 80;
-
 function displayMain(cell: SheetCell | undefined, showFormulas: boolean): string {
   if (!cell) return '';
   if (showFormulas) return cell.formula ? `=${cell.formula}` : cell.text;
@@ -96,8 +93,6 @@ function SheetCellContent({
 interface GridLayout {
   rows: number[];
   cols: number[];
-  rowsTruncated: boolean;
-  colsTruncated: boolean;
 }
 
 function buildLayout(sheet: SheetDiff, viewMode: ViewMode): GridLayout {
@@ -116,7 +111,7 @@ function buildLayout(sheet: SheetDiff, viewMode: ViewMode): GridLayout {
     }
     allRows = Array.from(set).sort((a, b) => a - b);
   } else {
-    allRows = Array.from({ length: Math.min(rowCount, MAX_ROWS) }, (_, index) => index);
+    allRows = Array.from({ length: rowCount }, (_, index) => index);
   }
 
   let allCols: number[];
@@ -127,15 +122,10 @@ function buildLayout(sheet: SheetDiff, viewMode: ViewMode): GridLayout {
     }
     allCols = Array.from(set).sort((a, b) => a - b);
   } else {
-    allCols = Array.from({ length: Math.min(colCount, MAX_COLS) }, (_, index) => index);
+    allCols = Array.from({ length: colCount }, (_, index) => index);
   }
 
-  return {
-    rows: allRows.slice(0, MAX_ROWS),
-    cols: allCols.slice(0, MAX_COLS),
-    rowsTruncated: allRows.length > MAX_ROWS || (!onlyDiffRows && rowCount > MAX_ROWS),
-    colsTruncated: allCols.length > MAX_COLS || (!onlyDiffCols && colCount > MAX_COLS),
-  };
+  return { rows: allRows, cols: allCols };
 }
 
 function cellMapFor(sheet: SheetData | undefined): Map<string, SheetCell> {
@@ -388,11 +378,6 @@ export function ExcelViewer({
         <div className="xlsx-grid-label">
           {sheet.status === 'modified' && viewMode === 'diff' && (
             <span className="grid-view-note">仅显示有差异的行与列</span>
-          )}
-          {(layout.rowsTruncated || layout.colsTruncated) && (
-            <span className="grid-truncate-note">
-              <Info size={13} /> 工作表较大，当前仅展示前 {MAX_ROWS} 行、{MAX_COLS} 列。
-            </span>
           )}
         </div>
         <SheetGrid

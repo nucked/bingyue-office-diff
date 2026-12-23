@@ -266,13 +266,12 @@ function pptReportBody(result: PptResult): string {
     .join('\n');
 }
 
-function cellValueHtml(cell: SheetCell | undefined, maxLength = 240): string {
+function cellValueHtml(cell: SheetCell | undefined): string {
   if (!cell) return '<span class="rpt-muted">（空）</span>';
   const main = cell.text || (cell.formula ? `=${cell.formula}` : '');
   if (!main) return '<span class="rpt-muted">（空）</span>';
-  const clipped = main.length > maxLength ? main.slice(0, maxLength) + '…' : main;
   const formula = cell.formula && cell.text ? `<div class="rpt-formula">=${esc(cell.formula)}</div>` : '';
-  return `<span>${esc(clipped)}</span>${formula}`;
+  return `<span>${esc(main)}</span>${formula}`;
 }
 
 function excelReportBody(result: ExcelResult): string {
@@ -285,7 +284,7 @@ function excelReportBody(result: ExcelResult): string {
           : sheet.status === 'removed' ? '删除工作表'
             : sheet.status === 'modified' ? '有修改的工作表'
               : '一致的工作表';
-      const cells = sheet.cells.slice(0, 600);
+      const cells = sheet.cells;
       const rowsHtml = cells
         .map((cell: CellDiff) => `<tr>
           <td class="rpt-coord">${esc(cell.ref)}</td>
@@ -294,14 +293,12 @@ function excelReportBody(result: ExcelResult): string {
           <td class="rpt-value rpt-value-new">${cellValueHtml(cell.newCell)}</td>
         </tr>`)
         .join('');
-      const more = sheet.cells.length > 600 ? `<p class="rpt-note">此工作表还有 ${sheet.cells.length - 600} 个变更单元格未在报告中列出，请在并阅应用中查看。</p>` : '';
       return `<section class="rpt-change rpt-sheet-section">
         ${changeMetaHtml(index + 1, sheet.status === 'equal' ? 'equal' : 'modified', `工作表「${sheet.name}」`, `${statusText} · ${sheet.cells.length} 个单元格变更`)}
         ${cells.length > 0 ? `<table class="rpt-excel-table">
           <thead><tr><th>单元格</th><th>变更</th><th>原始版本</th><th>对比版本</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>` : '<p class="rpt-note">这个工作表没有非空单元格记录。</p>'}
-        ${more}
       </section>`;
     })
     .join('\n');

@@ -149,8 +149,8 @@ describe('file classification and formatting', () => {
     if (!doc.ok) expect(doc.message).toContain('.docx');
     const pdf = classifyFile({ name: 'report.pdf', size: 100 });
     expect(pdf.ok).toBe(false);
-    const huge = classifyFile({ name: '大文件.docx', size: 61 * 1024 * 1024 });
-    expect(huge.ok).toBe(false);
+    const huge = classifyFile({ name: '大文件.docx', size: 2 * 1024 * 1024 * 1024 });
+    expect(huge).toEqual({ ok: true, category: 'word' });
   });
 
   test('never rounds a slightly-different document up to 100%', () => {

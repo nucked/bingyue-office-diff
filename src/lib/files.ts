@@ -8,7 +8,6 @@ import { FileParseError } from './parsers/ooxml';
 import type { CompareResult } from '../types';
 
 export const FILE_ACCEPT = '.docx,.docm,.xlsx,.xls,.xlsm,.pptx,.pptm,.pages,.numbers,.key,.doc,.ppt,.txt,.md,.markdown,.csv';
-export const MAX_FILE_BYTES = 60 * 1024 * 1024;
 
 export const categoryLabels: Record<FileCategory, string> = {
   word: 'Word 文档',
@@ -59,9 +58,6 @@ export function classifyFile(file: Pick<File, 'name' | 'size'>): ClassifyResult 
         ? `暂不支持 ${ext} 文件。请选择 Word、Excel、PowerPoint、iWork 或文本文件。`
         : '无法识别文件类型。请选择带有 .docx、.xlsx、.pptx、.pages 等扩展名的文件。',
     };
-  }
-  if (file.size > MAX_FILE_BYTES) {
-    return { ok: false, message: '文件超过 60 MB，可能造成卡顿。请精简文件后再试。' };
   }
   return { ok: true, category };
 }

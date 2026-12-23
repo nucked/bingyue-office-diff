@@ -13,6 +13,15 @@ const BULLET_RE = /^(?:[•·▪◦●○■□\-–—*]\s+)/;
 const SECTION_HEADING_RE =
   /^(?:[一二三四五六七八九十百]+[、.．]|第[一二三四五六七八九十百零〇0-9]+[章节篇部]|(?:chapter|section)\s+\d+)/i;
 const GENERIC_SCENE_NAME_RE = /^(?:slide|page|sheet|table|工作表|页面|幻灯片|表格)\s*\d+$/i;
+// The app intentionally has no file-size or row-count quota. Only the
+// device's available memory limits how large a document can be opened.
+const UNBOUNDED_IWORK_LIMITS = {
+  maxUncompressedBytes: Number.MAX_SAFE_INTEGER,
+  maxCompressionRatio: Number.MAX_SAFE_INTEGER,
+  maxObjects: Number.MAX_SAFE_INTEGER,
+  maxImagePixels: Number.MAX_SAFE_INTEGER,
+  maxNestingDepth: Number.MAX_SAFE_INTEGER,
+};
 
 function normalizeBlockText(text: string): string {
   return text
@@ -130,7 +139,7 @@ function blocksFromGeneralText(block: IworkTextBlock, allowBulletMarkers: boolea
 }
 
 function tableBlock(table: IworkTable): Block | null {
-  const sourceRows = Array.isArray(table.rows) ? table.rows.slice(0, 5000) : [];
+  const sourceRows = Array.isArray(table.rows) ? table.rows : [];
   let rows: TableCell[][] = sourceRows.map((row) =>
     (Array.isArray(row) ? row : []).map((value) => ({
       text: String(value ?? '')
@@ -181,7 +190,6 @@ function flattenPositioned(items: PositionedBlocks[]): Block[] {
 
 function sceneTableEntries(scene: IworkScene): PositionedBlocks[] {
   return scene.tables
-    .slice(0, 500)
     .map((table, index) => ({
       y: Number.isFinite(table.y) ? table.y : 0,
       x: Number.isFinite(table.x) ? table.x : 0,
@@ -351,7 +359,7 @@ export async function parseIwork(
 
   let doc: IworkDocument;
   try {
-    doc = await parser.parseIworkDocument(buffer, category);
+    doc = await parser.parseIworkDocument(buffer, category, UNBOUNDED_IWORK_LIMITS);
   } catch (error) {
     const message = error instanceof Error ? error.message : '';
     if (/password|encrypt/i.test(message)) {
