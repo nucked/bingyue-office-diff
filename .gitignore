@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Local environment and editor files
+.DS_Store
+*.local
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+
+# Build caches and test output
+build/
+test-artifacts/
+coverage/
+*.log
+
+# macOS app bundles and packaged release assets
+并阅.app/
+*.zip
